@@ -1,0 +1,42 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  font-family: "Microsoft YaHei", sans-serif;
+  color: #303133;
+  font-size: 14px;
+  background: #f5f7fa;
+}
+h2 {
+  font-weight: 500;
+  color: #1f2937;
+}
+.el-card {
+  border-radius: 14px;
+  border: none;
+  box-shadow: 0 2px 12px 0 rgba(0,0,0,0.06);
+}
+.el-button {
+  border-radius: 8px;
+}
+.el-input__inner, .el-textarea__inner {
+  border-radius: 8px;
+}
+.el-table {
+  border-radius: 10px;
+  overflow: hidden;
+}
+/* 手机平板响应式 */
+@media screen and (max-width: 768px) {
+  .el-aside {
+    width: 64px !important;
+  }
+  .el-form {
+    width: 100% !important;
+  }
+  h2 {
+    font-size: 20px;
+  }
+}
