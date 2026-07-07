@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.mapper.UserMapper">
+    <select id="selectByAccount" resultType="com.campus.entity.User">
+        SELECT * FROM user WHERE user_account = #{account}
+    </select>
+    <select id="selectByAccountAndPwd" resultType="com.campus.entity.User">
+        SELECT * FROM user WHERE user_account = #{account} AND user_pwd = #{pwd}
+    </select>
+    <insert id="insert">
+        INSERT INTO user(user_account,user_pwd,user_name,user_role,user_phone)
+        VALUES(#{userAccount},#{userPwd},#{userName},#{userRole},#{userPhone})
+    </insert>
+</mapper>
