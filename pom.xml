@@ -53,6 +53,12 @@
             <artifactId>hutool-all</artifactId>
             <version>5.8.16</version>
         </dependency>
+        <!-- MyBatis-Plus 依赖（固定3.4.3稳定版） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <version>3.4.3</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -79,3 +85,4 @@
         </plugins>
     </build>
 </project>
+
