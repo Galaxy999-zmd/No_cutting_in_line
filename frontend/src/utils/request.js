@@ -1,51 +1,35 @@
 import axios from "axios";
 import ElementUI from "element-ui";
-import { Loading } from "element-ui";
-
-let loadingInstance = null;
 
 const service = axios.create({
   baseURL: "http://localhost:8080/api",
-  timeout: 12000,
+  timeout: 8000,
 });
 
-// 请求拦截
-service.interceptors.request.use(
-  (config) => {
-    loadingInstance = Loading.service({
-      lock: true,
-      text: "数据加载中...",
-      background: "rgba(0,0,0,0.1)",
-    });
-    const token = sessionStorage.getItem("token");
-    if (token) config.headers.token = token;
-    return config;
-  },
-  (err) => {
-    loadingInstance?.close();
-    return Promise.reject(err);
-  }
-);
+// 请求拦截：自动携带token
+service.interceptors.request.use((config) => {
+  const token = sessionStorage.getItem("token");
+  if (token) config.headers.Authorization = token;
+  return config;
+});
 
-// 响应拦截
+// 响应拦截 适配 {code,msg,data} 格式
 service.interceptors.response.use(
-  (res) => {
-    loadingInstance?.close();
-    const data = res.data;
-    if (data.code !== 200) {
-      ElementUI.Message.error(data.msg || "操作失败");
-      // token过期跳转登录
-      if (data.code === 401) {
-        sessionStorage.clear();
-        location.href = "/login";
-      }
-      return Promise.reject(data);
+  (response) => {
+    const res = response.data;
+    // 业务码200代表成功，直接返回data；非200弹窗报错
+    if (res.code === 200) {
+      return res;
+    } else {
+      ElementUI.Message.error(res.msg || "操作失败");
+      return Promise.reject(res);
     }
-    return data;
   },
   (err) => {
-    loadingInstance?.close();
-    ElementUI.Message.error("服务器连接失败");
+    // 网络/500/404异常捕获
+    ElementUI.Message.error(
+      err.response?.data?.msg ?? "接口请求异常，请检查后端服务"
+    );
     return Promise.reject(err);
   }
 );

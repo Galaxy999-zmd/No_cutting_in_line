@@ -65,19 +65,19 @@ const routes = [
   {
     path: "/admin",
     component: () => import("@/views/admin/AdminLayout.vue"),
-    meta: { roles: ["admin"] },
+    meta: { role: "admin" },
     children: [
       {
         path: "serviceManage",
         component: () => import("@/views/admin/serviceManage.vue"),
       },
       {
-        path: "orderManage",
-        component: () => import("@/views/admin/orderManage.vue"),
-      },
-      {
         path: "reserveAudit",
         component: () => import("@/views/admin/reserveAudit.vue"),
+      },
+      {
+        path: "orderManage",
+        component: () => import("@/views/admin/orderManage.vue"),
       },
       {
         path: "commentManage",
@@ -87,25 +87,18 @@ const routes = [
         path: "dataReport",
         component: () => import("@/views/admin/dataReport.vue"),
       },
-    ],
-  },
-  // 超级管理员路由
-  {
-    path: "/super",
-    component: () => import("@/views/superAdmin/SuperLayout.vue"),
-    meta: { roles: ["superAdmin"] },
-    children: [
+      // 并入的3个运维页面
       {
         path: "userImport",
-        component: () => import("@/views/superAdmin/userImport.vue"),
+        component: () => import("@/views/admin/userImport.vue"),
       },
       {
         path: "resetPwd",
-        component: () => import("@/views/superAdmin/resetPwd.vue"),
+        component: () => import("@/views/admin/resetPwd.vue"),
       },
       {
-        path: "permission",
-        component: () => import("@/views/superAdmin/permissionManage.vue"),
+        path: "permissionManage",
+        component: () => import("@/views/admin/permissionManage.vue"),
       },
     ],
   },
@@ -116,27 +109,26 @@ const router = new VueRouter({
   base: process.env.BASE_URL,
   routes,
 });
-
-// 全局权限守卫
 router.beforeEach((to, from, next) => {
   const token = sessionStorage.getItem("token");
-  const userInfo = JSON.parse(sessionStorage.getItem("userInfo") || "{}");
-  const userRole = userInfo.role;
-
-  // 未登录跳转登录
+  // 未登录强制跳转登录页
   if (!token && to.path !== "/login") return next("/login");
-  // 登录页已登录直接跳对应首页
+  // 登录页已登录直接跳首页
   if (token && to.path === "/login") {
-    if (userRole === "student") return next("/user/home");
-    if (userRole === "admin") return next("/admin/serviceManage");
-    if (userRole === "superAdmin") return next("/super/userImport");
+    const userInfo = JSON.parse(sessionStorage.getItem("userInfo"));
+    return userInfo.role === "student"
+      ? next("/user/home")
+      : next("/admin/serviceManage");
   }
-  // 校验角色是否允许访问当前页面
-  if (to.meta?.roles && !to.meta.roles.includes(userRole)) {
-    Vue.prototype.$message.error("无访问权限");
-    if (userRole === "student") return next("/user/home");
-    if (userRole === "admin") return next("/admin/serviceManage");
-    if (userRole === "superAdmin") return next("/super/userImport");
+  // 管理员路由权限校验
+  if (to.path.startsWith("/admin")) {
+    const userInfo = JSON.parse(sessionStorage.getItem("userInfo"));
+    if (userInfo.role !== "admin") return next("/login");
+  }
+  // 学生路由权限校验
+  if (to.path.startsWith("/user")) {
+    const userInfo = JSON.parse(sessionStorage.getItem("userInfo"));
+    if (userInfo.role !== "student") return next("/login");
   }
   next();
 });

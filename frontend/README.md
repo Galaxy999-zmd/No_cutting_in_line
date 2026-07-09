@@ -1,35 +1,72 @@
-# No_cutting_in_line
-Short-term course assignments
-# 校园综合服务预约系统
-## 项目模块
-1. 前端：Vue2 + ElementUI，实现学生/管理员/超级管理员三角色页面
-2. 后端：Java后端 + MySQL，5张数据表存储用户、服务、预约、评价、通知（后端代码后续上传至仓库server文件夹）
+# 校园综合服务预约系统 前端 README
+## 项目简介
+Vue2 + ElementUI 前后端分离项目，分学生、管理员两类角色，实现校园场地预约、访客申请、后台账号运维等业务，已完成接口对接适配。
+前端端口：`localhost:8080`；后端接口前缀：`http://localhost:8080/api`
 
-## 开发环境要求
-1. Node.js 16.0 及以上版本
-2. VS Code 代码编辑器
-3. Vue2 CLI 脚手架项目
+## 技术栈
+Vue2、ElementUI、Vue Router、Axios、ESLint、Vuex
 
-## 本地启动步骤
-### 1. 后端启动（后端代码上传后执行）
-1. 打开MySQL，执行 server/sql/init.sql 导入数据表
-2. 修改后端数据库连接配置（账号、端口）
-3. 启动后端服务，默认端口8080
+## 目录结构
+front
+├── node_modules # npm 依赖包
+├── public # 静态资源
+├── src
+│ ├── api # 分模块接口封装
+│ │ ├── comment.js
+│ │ ├── evaluate.js
+│ │ ├── notice.js
+│ │ ├── reservation.js
+│ │ ├── reserve.js
+│ │ ├── service.js
+│ │ └── user.js
+│ ├── assets # 全局样式、图片
+│ │ ├── global.css
+│ │ └── logo.png
+│ ├── components # 公共组件
+│ │ └── HelloWorld.vue
+│ ├── router # 路由 + 鉴权守卫
+│ │ └── index.js
+│ ├── store # Vuex 状态管理
+│ │ └── index.js
+│ ├── utils
+│ │ └── request.js # axios 全局封装
+│ ├── views
+│ │ ├── admin # 管理员后台页面
+│ │ │ ├── AdminLayout.vue
+│ │ │ ├── commentManage.vue
+│ │ │ ├── dataReport.vue
+│ │ │ ├── orderManage.vue
+│ │ │ ├── permissionManage.vue
+│ │ │ ├── reserveAudit.vue
+│ │ │ ├── resetPwd.vue
+│ │ │ ├── serviceManage.vue
+│ │ │ └── userImport.vue
+│ │ ├── user # 学生端页面
+│ │ │ ├── UserLayout.vue
+│ │ │ ├── comment.vue
+│ │ │ ├── home.vue
+│ │ │ ├── myReserve.vue
+│ │ │ ├── notice.vue
+│ │ │ ├── profile.vue
+│ │ │ ├── service.vue
+│ │ │ ├── serviceDetail.vue
+│ │ │ └── visitorApply.vue
+│ │ ├── AboutView.vue
+│ │ ├── HomeView.vue
+│ │ └── LoginPage.vue # 登录页
+│ ├── App.vue
+│ └── main.js # 项目入口
+├── .browserslistrc
+├── .eslintrc.js
+├── .gitignore
+├── babel.config.js
+├── jsconfig.json
+├── package-lock.json
+├── package.json
+├── vue.config.js
+└── README.md
 
-### 2. 前端启动
-1. cd frontend
-2. npm install
-3. 两种运行模式：
-- 本地调试（无需后端）：登录页使用内置mock账号
-- 联调后端：修改src/utils/request.js baseURL = http://localhost:8080/api
-4. npm run serve 访问 http://localhost:8080/login
-
-## 测试账号（本地调试模式）
-- 校内学生：姓名`李明`，账号`2026001`，密码`123456`
-- 系统管理员：姓名`管理员王`，账号`admin01`，密码`admin123`
-- 超级管理员：姓名`超级管理员`，账号`super01`，密码`super123`
-
-## 功能清单
-1. 学生端：登录、首页服务卡片、校内服务预约、校外人员入校预约、我的预约、评价、通知、个人中心改密码
-2. 管理员端：服务管理、预约审核、评价管理、数据可视化报表
-3. 超级管理员：批量导入账号、重置密码、权限分配
+## 接口约定
+统一后端返回格式：
+```json
+{"code":200,"msg":"提示文案","data":{}}

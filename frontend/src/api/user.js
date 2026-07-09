@@ -1,10 +1,19 @@
 import request from "@/utils/request";
+//账号登录
+export const loginReq = (data) => request.post("/user/login", data);
+//密码重置（管理员运维）
+export const resetPwdReq = (account) =>
+  request.post("/user/resetPwd", { account });
+//角色修改
+export const updateRoleReq = (account, role) =>
+  request.post("/user/updateRole", { account, role });
+//Excel批量导入账号
+export const importUserReq = (formData) =>
+  request.post("/user/batchImport", formData);
+//拉取账号列表（管理员运维）
+export const getUserListReq = () => request.get("/user/list");
 
-// 登录 传 user_account / user_name / user_pwd / user_role
-export const login = (data) => request.post("/user/login", data);
-// 获取当前登录用户信息
-export const getUserInfo = () => request.get("/user/info");
-// 修改个人信息（姓名、手机号）
-export const updateUserInfo = (data) => request.put("/user/update", data);
-// 修改密码
-export const updatePwd = (data) => request.put("/user/password", data);
+//学生个人资料相关接口（解决当前警告）
+export const getUserInfo = () => request.get("/user/profile");
+export const updateUserInfo = (data) => request.put("/user/profile/edit", data);
+export const updatePwd = (data) => request.put("/user/password/update", data);

@@ -4,14 +4,18 @@
       <h2 align="center">校园综合服务预约系统</h2>
       <el-radio-group
         v-model="roleType"
-        style="margin-bottom: 24px; display: flex; justify-content: center"
+        style="
+          margin-bottom: 24px;
+          display: flex;
+          justify-content: center;
+          gap: 32px;
+        "
       >
         <el-radio label="student">校内学生</el-radio>
         <el-radio label="admin">系统管理员</el-radio>
-        <el-radio label="superAdmin">超级管理员</el-radio>
       </el-radio-group>
       <el-form
-        ref="loginRef"
+        ref="loginFormRef"
         :model="loginForm"
         :rules="loginRules"
         label-width="80px"
@@ -40,6 +44,7 @@
             type="primary"
             style="width: 100%; height: 44px; font-size: 16px"
             @click="handleLogin"
+            :loading="loginLoading"
             >登录系统</el-button
           >
         </el-form-item>
@@ -47,14 +52,20 @@
     </el-card>
   </div>
 </template>
+
 <script>
-import { login } from "@/api/user";
+import { loginReq } from "@/api/user";
 export default {
   name: "LoginPage",
   data() {
     return {
+      loginLoading: false,
       roleType: "student",
-      loginForm: { name: "", username: "", password: "" },
+      loginForm: {
+        name: "",
+        username: "",
+        password: "",
+      },
       loginRules: {
         name: [{ required: true, message: "姓名不能为空", trigger: "blur" }],
         username: [
@@ -70,32 +81,28 @@ export default {
     async handleLogin() {
       this.$refs.loginFormRef.validate(async (valid) => {
         if (!valid) return;
+        this.loginLoading = true;
         try {
-          // 传参匹配后端user表字段
-          const res = await login({
-            user_name: this.loginForm.name,
-            user_account: this.loginForm.username,
-            user_pwd: this.loginForm.password,
-            user_role: this.roleType,
+          const res = await loginReq({
+            ...this.loginForm,
+            role: this.roleType,
           });
-          // 后端返回token + 用户信息
           sessionStorage.setItem("token", res.data.token);
-          sessionStorage.setItem("userInfo", JSON.stringify(res.data));
-          this.$message.success("登录成功");
-          // 根据角色跳转
-          if (res.data.user_role === "学生") this.$router.push("/user/home");
-          if (res.data.user_role === "管理员")
-            this.$router.push("/admin/serviceManage");
-          if (res.data.user_role === "超级管理员")
-            this.$router.push("/super/userImport");
-        } catch (err) {
-          this.$message.error(err.msg || "账号密码或身份不匹配，登录失败");
+          sessionStorage.setItem("userInfo", JSON.stringify(res.data.userInfo));
+          // 读取后端返回的提示文案
+          this.$message.success(res.msg || "登录成功");
+          const role = res.data.userInfo.role;
+          if (role === "student") this.$router.push("/user/home");
+          if (role === "admin") this.$router.push("/admin/serviceManage");
+        } finally {
+          this.loginLoading = false;
         }
       });
     },
   },
 };
 </script>
+
 <style scoped>
 .login-box {
   width: 100vw;
@@ -109,6 +116,6 @@ export default {
   width: 460px;
   padding: 20px;
   border-radius: 16px;
-  background: #ffffffdd;
+  background: rgba(255, 255, 255, 0.87);
 }
 </style>
