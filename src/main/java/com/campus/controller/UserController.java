@@ -20,11 +20,21 @@ public class UserController {
     // 新增 HttpServletRequest 参数
     @PostMapping("/login")
     public Result<User> login(@RequestBody Map<String,String> params, HttpServletRequest request){
+        // 手动获取参数，适配底层Service接口
         String account = params.get("account");
         String pwd = params.get("pwd");
+
+        // 补齐判空！！这就是你500报错的根源
+        if(account == null || account.trim().isEmpty()){
+            return Result.fail("账号不能为空");
+        }
+        if(pwd == null || pwd.trim().isEmpty()){
+            return Result.fail("密码不能为空");
+        }
+
         Result<User> loginResult = userService.login(account,pwd);
 
-        // 登录成功，把用户存入session
+        // 登录成功存入session
         if (loginResult.getCode() == 200) {
             User loginUser = loginResult.getData();
             HttpSession session = request.getSession();
