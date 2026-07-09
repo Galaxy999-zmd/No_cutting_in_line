@@ -34,7 +34,7 @@ public class NoticeController {
         return "校园管理员".equals(loginUser.getUserRole()) || "超级管理员".equals(loginUser.getUserRole());
     }
 
-    // 根据id查询通知（所有登录用户可查看）
+    // 根据id查询通知（仅限查看自己的通知）
     @PostMapping("/getById")
     public Result<Notice> getById(@RequestBody Notice notice, HttpSession session){
         if (!isLogin(session)) {
@@ -44,10 +44,18 @@ public class NoticeController {
             return Result.fail("通知ID不能为空");
         }
         Notice res = noticeService.getById(notice.getNoticeId());
+        if (res == null) {
+            return Result.fail("通知不存在");
+        }
+        // 只能查看自己的通知
+        User loginUser = (User) session.getAttribute("loginUser");
+        if (!res.getUserId().equals(loginUser.getUserId())) {
+            return Result.fail("无权查看他人的通知");
+        }
         return Result.success(res);
     }
 
-    // 新增通知（仅管理员）
+    // 新增通知（仅管理员，发布者ID从登录态获取）
     @PostMapping("/add")
     public Result<String> add(@RequestBody Notice notice, HttpSession session){
         if (!isLogin(session)) {
@@ -61,6 +69,9 @@ public class NoticeController {
                 || notice.getNoticeContent() == null || notice.getNoticeContent().trim().isEmpty()) {
             return Result.fail("通知标题、内容不能为空");
         }
+        // 从登录态获取发布者ID，覆盖前端传入值
+        User loginUser = (User) session.getAttribute("loginUser");
+        notice.setUserId(loginUser.getUserId());
         int res = noticeService.addNotice(notice);
         return res > 0 ? Result.success("通知发布成功") : Result.fail("通知发布失败");
     }

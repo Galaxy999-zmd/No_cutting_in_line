@@ -1,6 +1,8 @@
 package com.campus.service.impl;
 
+import com.campus.entity.Notice;
 import com.campus.entity.Reservation;
+import com.campus.mapper.NoticeMapper;
 import com.campus.mapper.ReservationMapper;
 import com.campus.service.ReservationService;
 import org.springframework.stereotype.Service;
@@ -11,6 +13,9 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Resource
     private ReservationMapper reservationMapper;
+
+    @Resource
+    private NoticeMapper noticeMapper;
 
     @Override
     public Reservation getById(Integer resId) {
@@ -30,5 +35,10 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     public int deleteReservation(Integer resId) {
         return reservationMapper.deleteById(resId);
+    }
+
+    @Override
+    public int auditReservation(Integer resId, String auditResult) {
+        return reservationMapper.updateStatus(resId, auditResult);
     }
 }

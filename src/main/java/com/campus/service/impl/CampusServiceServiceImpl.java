@@ -123,7 +123,7 @@ public class CampusServiceServiceImpl extends ServiceImpl<CampusServiceMapper, C
     public void batchOfflineService(List<Integer> idList) {
         LambdaUpdateWrapper<CampusService> updateWrapper = Wrappers.lambdaUpdate();
         updateWrapper.in(CampusService::getServiceId, idList);
-        updateWrapper.set(CampusService::getServiceStatus, "下架");
+        updateWrapper.set(CampusService::getServiceStatus, "场馆暂不可用");
         campusServiceMapper.update(null, updateWrapper);
     }
 

@@ -35,4 +35,10 @@ public interface ReservationMapper {
      */
     @Delete("delete from reservation where res_id=#{resId}")
     int deleteById(@Param("resId") Integer resId);
+
+    /**
+     * 仅更新预约状态（管理员审核用）
+     */
+    @Update("update reservation set res_status = #{resStatus}, update_time = now() where res_id = #{resId}")
+    int updateStatus(@Param("resId") Integer resId, @Param("resStatus") String resStatus);
 }

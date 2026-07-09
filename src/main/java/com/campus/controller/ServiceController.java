@@ -27,7 +27,7 @@ public class ServiceController {
         return Result.success(types);
     }
 
-    // 2. 分页查询上架服务列表（学生首页）
+    // 2. 分页查询可用场馆列表（学生首页，仅展示“场馆可用”的服务）
     @GetMapping("/listPage")
     public Result<IPage<CampusService>> listPage(
             @RequestParam(defaultValue = "1") Integer pageNum,
@@ -39,7 +39,7 @@ public class ServiceController {
         if (!SessionAuthUtil.isLogin(session)) {
             return Result.fail(50001, "请先登录系统");
         }
-        return campusServiceService.listPage(pageNum, pageSize, serviceType, keyword, "上架");
+        return campusServiceService.listPage(pageNum, pageSize, serviceType, keyword, "场馆可用");
     }
 
     // 3. 根据id查询服务详情
@@ -87,7 +87,7 @@ public class ServiceController {
         return campusServiceService.update(campusService);
     }
 
-    // 6. 修改服务上下架状态
+    // 6. 修改场馆状态：场馆可用 / 场馆暂不可用
     @PutMapping("/updateStatus")
     public Result<String> updateStatus(Integer serviceId, String serviceStatus, HttpSession session) {
         if (!SessionAuthUtil.isLogin(session)) {
@@ -96,12 +96,14 @@ public class ServiceController {
         if (!SessionAuthUtil.isAnyAdmin(session)) {
             return Result.fail(50002, "无管理员操作权限");
         }
-        // 防全表更新校验
         if (serviceId == null) {
             return Result.fail(50005, "服务ID不能为空");
         }
         if (serviceStatus == null || serviceStatus.trim().isEmpty()) {
             return Result.fail(50005, "服务状态不能为空");
+        }
+        if (!"场馆可用".equals(serviceStatus) && !"场馆暂不可用".equals(serviceStatus)) {
+            return Result.fail("状态仅支持：场馆可用、场馆暂不可用");
         }
         CampusService cs = new CampusService();
         cs.setServiceId(serviceId);
@@ -110,7 +112,7 @@ public class ServiceController {
         return Result.success("状态修改完成");
     }
 
-    // 7. 逻辑删除（下架代替真实删除）
+    // 7. 删除场馆（置为“场馆暂不可用”，用户不再能查询或预约）
     @DeleteMapping("/delete")
     public Result<String> delete(Integer serviceId, HttpSession session) {
         if (!SessionAuthUtil.isLogin(session)) {
@@ -124,9 +126,9 @@ public class ServiceController {
         }
         CampusService cs = new CampusService();
         cs.setServiceId(serviceId);
-        cs.setServiceStatus("下架");
+        cs.setServiceStatus("场馆暂不可用");
         campusServiceService.update(cs);
-        return Result.success("服务已下架");
+        return Result.success("场馆已删除，用户不可见且不可预约");
     }
 
     // 8. 获取剩余预约名额
@@ -236,7 +238,7 @@ public class ServiceController {
     }
 
     // ==========通用后台批量操作接口 ==========
-    // 批量下架多个服务
+    // 批量将场馆置为暂不可用
     @PutMapping("/service/batch/offline")
     public Result<String> batchOffline(HttpSession session, @RequestParam List<Integer> idList) {
         if (!SessionAuthUtil.isAnyAdmin(session)) {
@@ -246,7 +248,7 @@ public class ServiceController {
             return Result.fail(50005, "至少选择一个服务");
         }
         campusServiceService.batchOfflineService(idList);
-        return Result.success("批量下架完成");
+        return Result.success("批量删除完成");
     }
 
     // 根据一级分类查询所有服务（学生、管理员均可访问，无管理员拦截）

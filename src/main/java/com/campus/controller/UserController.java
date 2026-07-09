@@ -42,10 +42,16 @@ public class UserController {
         return loginResult;
     }
 
-    // 注册接口（原有代码不动）
+    // 注册接口（改为管理员专用，学生由管理员录入）
     @PostMapping("/register")
-    public Result<String> register(@RequestBody User user){
-        return userService.register(user);
+    public Result<String> register(@RequestBody User user, HttpSession session){
+        if (!SessionAuthUtil.isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        if (!SessionAuthUtil.isAnyAdmin(session)) {
+            return Result.fail(50002, "无管理员操作权限");
+        }
+        return userService.addAdminUser(user);
     }
 
     // 1、退出登录接口
