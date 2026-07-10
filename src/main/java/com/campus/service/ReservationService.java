@@ -23,4 +23,12 @@ public interface ReservationService {
      * 删除预约
      */
     int deleteReservation(Integer resId);
+
+    /**
+     * 管理员审核预约：将 待审核 改为 预约成功 或 预约失败
+     * @param resId 预约ID
+     * @param auditResult 审核结果："预约成功" 或 "预约失败"
+     * @return 审核成功的记录数
+     */
+    int auditReservation(Integer resId, String auditResult);
 }

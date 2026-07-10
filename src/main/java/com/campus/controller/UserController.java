@@ -19,8 +19,18 @@ public class UserController {
     // 登录接口（原有代码不动）
     @PostMapping("/login")
     public Result<User> login(@RequestBody Map<String,String> params, HttpServletRequest request){
+        // 手动获取参数，适配底层Service接口
         String account = params.get("account");
         String pwd = params.get("pwd");
+
+        // 补齐判空！！这就是你500报错的根源
+        if(account == null || account.trim().isEmpty()){
+            return Result.fail("账号不能为空");
+        }
+        if(pwd == null || pwd.trim().isEmpty()){
+            return Result.fail("密码不能为空");
+        }
+
         Result<User> loginResult = userService.login(account,pwd);
 
         // 登录成功存入session
@@ -32,10 +42,16 @@ public class UserController {
         return loginResult;
     }
 
-    // 注册接口（原有代码不动）
+    // 注册接口（改为管理员专用，学生由管理员录入）
     @PostMapping("/register")
-    public Result<String> register(@RequestBody User user){
-        return userService.register(user);
+    public Result<String> register(@RequestBody User user, HttpSession session){
+        if (!SessionAuthUtil.isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        if (!SessionAuthUtil.isAnyAdmin(session)) {
+            return Result.fail(50002, "无管理员操作权限");
+        }
+        return userService.addAdminUser(user);
     }
 
     // 1、退出登录接口

@@ -37,7 +37,7 @@ public class EvaluateController {
         return Result.success(res);
     }
 
-    // 新增评价（登录用户均可发布）
+    // 新增评价（登录用户均可发布，用户ID从登录态获取）
     @PostMapping("/add")
     public Result<String> add(@RequestBody Evaluate evaluate, HttpSession session){
         if (!isLogin(session)) {
@@ -49,11 +49,14 @@ public class EvaluateController {
                 || evaluate.getEvaScore() == null) {
             return Result.fail("评价服务、评分、评价内容不能为空");
         }
+        // 从登录态获取用户ID，覆盖前端传入值
+        User loginUser = (User) session.getAttribute("loginUser");
+        evaluate.setUserId(loginUser.getUserId());
         int res = evaluateService.addEvaluate(evaluate);
         return res > 0 ? Result.success("评价发布成功") : Result.fail("评价发布失败");
     }
 
-    // 修改评价（仅本人可修改）
+    // 修改评价（仅本人可修改，用户ID从数据库校验）
     @PostMapping("/update")
     public Result<String> update(@RequestBody Evaluate evaluate, HttpSession session){
         if (!isLogin(session)) {
@@ -62,16 +65,22 @@ public class EvaluateController {
         if (evaluate == null || evaluate.getEvaId() == null) {
             return Result.fail("评价ID不能为空");
         }
-        // 只能修改自己的评价
+        // 从数据库查询原记录，校验是否本人
+        Evaluate exist = evaluateService.getById(evaluate.getEvaId());
+        if (exist == null) {
+            return Result.fail("评价记录不存在");
+        }
         User loginUser = (User) session.getAttribute("loginUser");
-        if (!evaluate.getUserId().equals(loginUser.getUserId())) {
+        if (!exist.getUserId().equals(loginUser.getUserId())) {
             return Result.fail("无权修改他人评价");
         }
+        // 从登录态获取用户ID覆盖，防止前端伪造
+        evaluate.setUserId(loginUser.getUserId());
         int res = evaluateService.updateEvaluate(evaluate);
         return res > 0 ? Result.success("评价修改成功") : Result.fail("评价修改失败");
     }
 
-    // 删除评价（仅本人/管理员可删除）
+    // 删除评价（仅本人/管理员可删除，用户ID从数据库校验）
     @PostMapping("/delete")
     public Result<String> delete(@RequestBody Evaluate evaluate, HttpSession session){
         if (!isLogin(session)) {
@@ -80,9 +89,14 @@ public class EvaluateController {
         if (evaluate == null || evaluate.getEvaId() == null) {
             return Result.fail("评价ID不能为空");
         }
+        // 从数据库查询原记录
+        Evaluate exist = evaluateService.getById(evaluate.getEvaId());
+        if (exist == null) {
+            return Result.fail("评价记录不存在");
+        }
         User loginUser = (User) session.getAttribute("loginUser");
         // 本人或管理员可删除评价
-        boolean isSelf = evaluate.getUserId().equals(loginUser.getUserId());
+        boolean isSelf = exist.getUserId().equals(loginUser.getUserId());
         boolean isAdmin = "校园管理员".equals(loginUser.getUserRole()) || "超级管理员".equals(loginUser.getUserRole());
         if (!isSelf && !isAdmin) {
             return Result.fail("无权删除他人评价");

@@ -31,6 +31,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if(!user.getUserPwd().equals(md5Pwd)){
             return Result.fail("密码错误");
         }
+        // 禁用校验：账号被禁用则不允许登录
+        if ("禁用".equals(user.getUserStatus())) {
+            return Result.fail("该账号已被禁用，请联系管理员");
+        }
         user.setUserPwd(null);
         return Result.success(user);
     }
