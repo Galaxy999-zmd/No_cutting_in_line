@@ -26,6 +26,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         User user = userMapper.selectByAccount(account);
         if(user == null) return Result.fail("账号不存在");
+        if("禁用".equals(user.getUserStatus())) return Result.fail("账号已被禁用，请联系管理员");
         String md5Pwd = Md5Util.encrypt(pwd);
         if(!user.getUserPwd().equals(md5Pwd)){
             return Result.fail("密码错误");
