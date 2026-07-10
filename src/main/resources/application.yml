@@ -5,7 +5,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/campus_reserve?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowMultiQueries=true&autoCommit=true
     username: root
-    password: dwzqzhl101986
+    password: 123456
 mybatis:
   mapper-locations: classpath:mapper/**/*.xml
   type-aliases-package: com.campus.entity

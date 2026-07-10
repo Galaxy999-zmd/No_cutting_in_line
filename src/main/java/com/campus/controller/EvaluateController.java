@@ -13,7 +13,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
 
 @RestController
-@RequestMapping("/evaluate")
+@RequestMapping("/api/evaluate")
 public class EvaluateController {
 
     @Resource
