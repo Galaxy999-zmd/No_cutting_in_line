@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Update;
 import org.apache.ibatis.annotations.Delete;
+import java.util.List;
 
 public interface ReservationMapper {
 
@@ -41,4 +42,22 @@ public interface ReservationMapper {
      */
     @Update("update reservation set res_status = #{resStatus}, update_time = now() where res_id = #{resId}")
     int updateStatus(@Param("resId") Integer resId, @Param("resStatus") String resStatus);
+
+    /**
+     * 根据用户ID查询预约列表
+     */
+    @Select("select * from reservation where user_id = #{userId} order by create_time desc")
+    List<Reservation> selectByUserId(@Param("userId") Integer userId);
+
+    /**
+     * 根据状态查询预约列表
+     */
+    @Select("select * from reservation where res_status = #{status} order by create_time desc")
+    List<Reservation> selectByStatus(@Param("status") String status);
+
+    /**
+     * 查询所有预约列表
+     */
+    @Select("select * from reservation order by create_time desc")
+    List<Reservation> selectAll();
 }

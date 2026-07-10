@@ -5,13 +5,12 @@ import com.campus.entity.Notice;
 import com.campus.entity.User;
 import com.campus.service.ReservationService;
 import com.campus.util.Result;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/reservation")
@@ -52,7 +51,8 @@ public class ReservationController {
     }
 
     // 新增预约（用户ID从登录态获取，禁止前端传入）
-    @PostMapping("/add")
+    // 兼容前端 /visitor
+    @PostMapping({"/add", "/visitor"})
     public Result<String> add(@RequestBody Reservation reservation, HttpSession session){
         // 登录拦截
         if (!isLogin(session)) {
@@ -182,5 +182,74 @@ public class ReservationController {
         notice.setIsRead(0);
         noticeMapper.insert(notice);
         return Result.success("审核完成，通知已发送");
+    }
+
+    // 查询当前登录用户的预约列表（兼容前端 /my）
+    @GetMapping("/my")
+    public Result<List<Reservation>> getMyReservations(HttpSession session) {
+        if (!isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        User loginUser = (User) session.getAttribute("loginUser");
+        List<Reservation> list = reservationService.selectByUserId(loginUser.getUserId());
+        return Result.success(list);
+    }
+
+    // 兼容前端 /reserve/allOrder（查询所有预约列表，管理员用）
+    @GetMapping("/allOrder")
+    public Result<List<Reservation>> getAllOrder(HttpSession session) {
+        if (!isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        List<Reservation> list = reservationService.selectAll();
+        return Result.success(list);
+    }
+
+    // 兼容前端 /reserve/auditList（查询待审核预约列表，管理员用）
+    @GetMapping("/auditList")
+    public Result<List<Reservation>> getAuditList(HttpSession session) {
+        if (!isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        List<Reservation> list = reservationService.selectByStatus("待审核");
+        return Result.success(list);
+    }
+
+    // 取消预约（兼容前端 PUT /cancel/{id}）
+    @PutMapping("/cancel/{id}")
+    public Result<String> cancel(@PathVariable("id") Integer resId, HttpSession session) {
+        if (!isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        Reservation exist = reservationService.getById(resId);
+        if (exist == null) {
+            return Result.fail("预约记录不存在");
+        }
+        User loginUser = (User) session.getAttribute("loginUser");
+        if (!exist.getUserId().equals(loginUser.getUserId())) {
+            return Result.fail("无权取消他人预约");
+        }
+        reservationService.auditReservation(resId, "已取消");
+        return Result.success("预约已取消");
+    }
+
+    // 兼容前端 /reserve/pass
+    @PostMapping("/pass")
+    public Result<String> auditPass(@RequestBody Map<String, Object> params, HttpSession session) {
+        Integer resId = params.get("resId") != null ? Integer.valueOf(params.get("resId").toString()) : null;
+        Reservation req = new Reservation();
+        req.setResId(resId);
+        req.setResStatus("预约成功");
+        return audit(req, session);
+    }
+
+    // 兼容前端 /reserve/reject
+    @PostMapping("/reject")
+    public Result<String> auditReject(@RequestBody Map<String, Object> params, HttpSession session) {
+        Integer resId = params.get("resId") != null ? Integer.valueOf(params.get("resId").toString()) : null;
+        Reservation req = new Reservation();
+        req.setResId(resId);
+        req.setResStatus("预约失败");
+        return audit(req, session);
     }
 }

@@ -1,5 +1,6 @@
 package com.campus.controller;
 import java.util.List;
+import java.util.Map;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.campus.entity.CampusService;
@@ -28,10 +29,11 @@ public class ServiceController {
     }
 
     // 2. 分页查询可用场馆列表（学生首页，仅展示“场馆可用”的服务）
-    @GetMapping("/listPage")
+    // 兼容前端 /service/list
+    @GetMapping({"/listPage", "/list"})
     public Result<IPage<CampusService>> listPage(
             @RequestParam(defaultValue = "1") Integer pageNum,
-            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(defaultValue = "100") Integer pageSize,
             String serviceType,
             String keyword,
             HttpSession session
@@ -72,8 +74,8 @@ public class ServiceController {
         return campusServiceService.add(campusService);
     }
 
-    // 5. 管理员编辑服务
-    @PutMapping("/update")
+    // 5. 管理员编辑服务（兼容前端 /edit）
+    @PutMapping({"/update", "/edit"})
     public Result<String> update(@RequestBody CampusService campusService, HttpSession session) {
         if (!SessionAuthUtil.isLogin(session)) {
             return Result.fail(50001, "请先登录系统");
@@ -88,14 +90,17 @@ public class ServiceController {
     }
 
     // 6. 修改场馆状态：场馆可用 / 场馆暂不可用
-    @PutMapping("/updateStatus")
-    public Result<String> updateStatus(Integer serviceId, String serviceStatus, HttpSession session) {
+    // 兼容前端 /status（前端传 JSON body {id, status}）
+    @PutMapping({"/updateStatus", "/status"})
+    public Result<String> updateStatus(@RequestBody Map<String, Object> params, HttpSession session) {
         if (!SessionAuthUtil.isLogin(session)) {
             return Result.fail(50001, "请先登录系统");
         }
         if (!SessionAuthUtil.isAnyAdmin(session)) {
             return Result.fail(50002, "无管理员操作权限");
         }
+        Integer serviceId = params.get("id") != null ? Integer.valueOf(params.get("id").toString()) : null;
+        String serviceStatus = params.get("status") != null ? params.get("status").toString() : null;
         if (serviceId == null) {
             return Result.fail(50005, "服务ID不能为空");
         }

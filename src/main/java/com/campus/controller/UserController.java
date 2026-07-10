@@ -16,12 +16,12 @@ public class UserController {
     @Resource
     private UserService userService;
 
-    // 登录接口（原有代码不动）
+    // 登录接口（适配前端传参字段名 username/password）
     @PostMapping("/login")
     public Result<User> login(@RequestBody Map<String,String> params, HttpServletRequest request){
         // 手动获取参数，适配底层Service接口
-        String account = params.get("account");
-        String pwd = params.get("pwd");
+        String account = params.get("username");
+        String pwd = params.get("password");
 
         // 补齐判空！！这就是你500报错的根源
         if(account == null || account.trim().isEmpty()){
@@ -64,20 +64,21 @@ public class UserController {
         return Result.success("退出登录成功");
     }
 
-    // 2、修改个人信息
-    @PutMapping("/updateInfo")
+    // 2、修改个人信息（兼容前端 /profile/edit）
+    @PutMapping({"/updateInfo", "/profile/edit"})
     public Result<String> updateInfo(HttpSession session, @RequestBody Map<String,String> params) {
         if (!SessionAuthUtil.isLogin(session)) {
             return Result.fail(50001, "请先登录系统");
         }
         User loginUser = SessionAuthUtil.getLoginUser(session);
-        String userName = params.get("userName");
-        String userPhone = params.get("userPhone");
+        // 兼容前端 snake_case 字段名
+        String userName = params.getOrDefault("user_name", params.get("userName"));
+        String userPhone = params.getOrDefault("user_phone", params.get("userPhone"));
         return userService.updateUserInfo(loginUser.getUserId(), userName, userPhone);
     }
 
-    // 3、修改密码
-    @PutMapping("/updatePwd")
+    // 3、修改密码（兼容前端 /password/update）
+    @PutMapping({"/updatePwd", "/password/update"})
     public Result<String> updatePwd(HttpSession session, @RequestBody Map<String,String> params) {
         if (!SessionAuthUtil.isLogin(session)) {
             return Result.fail(50001, "请先登录系统");
@@ -88,13 +89,43 @@ public class UserController {
         return userService.updatePwd(loginUser.getUserId(), oldPwd, newPwd);
     }
 
-    // 4、管理员：查询全部用户
-    @GetMapping("/super/user/list")
+    // 4、管理员：查询全部用户（兼容前端 /list）
+    @GetMapping({"/super/user/list", "/list"})
     public Result<List<User>> getAllUser(HttpSession session) {
         if (!SessionAuthUtil.isAnyAdmin(session)) {
             return Result.fail(50002, "仅管理员可访问");
         }
         return userService.getAllUser();
+    }
+
+    // 5、获取当前登录用户个人信息（兼容前端 /profile）
+    @GetMapping("/profile")
+    public Result<User> getProfile(HttpSession session) {
+        if (!SessionAuthUtil.isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        User loginUser = SessionAuthUtil.getLoginUser(session);
+        return Result.success(loginUser);
+    }
+
+    // 6、管理员重置用户密码（兼容前端 /resetPwd）
+    @PostMapping("/resetPwd")
+    public Result<String> resetPwd(@RequestBody Map<String,String> params, HttpSession session) {
+        if (!SessionAuthUtil.isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        if (!SessionAuthUtil.isAnyAdmin(session)) {
+            return Result.fail(50002, "无管理员操作权限");
+        }
+        String account = params.get("account");
+        if (account == null || account.trim().isEmpty()) {
+            return Result.fail("账号不能为空");
+        }
+        // 重置为默认密码 123456
+        User user = new User();
+        user.setUserAccount(account);
+        user.setUserPwd("123456");
+        return userService.addAdminUser(user);
     }
 
     // 新增系统账号（管理员创建学生/校园管理员/超级管理员）

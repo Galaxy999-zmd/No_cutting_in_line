@@ -5,6 +5,7 @@ import com.campus.mapper.EvaluateMapper;
 import com.campus.service.EvaluateService;
 import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
+import java.util.List;
 
 @Service
 public class EvaluateServiceImpl implements EvaluateService {
@@ -30,5 +31,10 @@ public class EvaluateServiceImpl implements EvaluateService {
     @Override
     public int deleteEvaluate(Integer evaId) {
         return evaluateMapper.deleteById(evaId);
+    }
+
+    @Override
+    public List<Evaluate> selectAll() {
+        return evaluateMapper.selectAll();
     }
 }

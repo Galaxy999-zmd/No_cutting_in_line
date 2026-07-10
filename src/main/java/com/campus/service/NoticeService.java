@@ -1,6 +1,7 @@
 package com.campus.service;
 
 import com.campus.entity.Notice;
+import java.util.List;
 
 public interface NoticeService {
 
@@ -11,4 +12,8 @@ public interface NoticeService {
     int updateNotice(Notice notice);
 
     int deleteNotice(Integer noticeId);
+
+    List<Notice> selectByUserId(Integer userId);
+
+    int markRead(Integer noticeId);
 }

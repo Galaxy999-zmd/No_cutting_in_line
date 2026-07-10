@@ -4,13 +4,11 @@ import com.campus.entity.Evaluate;
 import com.campus.entity.User;
 import com.campus.service.EvaluateService;
 import com.campus.util.Result;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
+import java.util.List;
 
 @RestController
 @RequestMapping("/evaluate")
@@ -44,10 +42,9 @@ public class EvaluateController {
             return Result.fail("请先登录系统");
         }
         // 基础参数非空校验
-        if (evaluate.getServiceId() == null
-                || evaluate.getEvaContent() == null || evaluate.getEvaContent().trim().isEmpty()
+        if (evaluate.getEvaContent() == null || evaluate.getEvaContent().trim().isEmpty()
                 || evaluate.getEvaScore() == null) {
-            return Result.fail("评价服务、评分、评价内容不能为空");
+            return Result.fail("评价内容、评分不能为空");
         }
         // 从登录态获取用户ID，覆盖前端传入值
         User loginUser = (User) session.getAttribute("loginUser");
@@ -103,5 +100,11 @@ public class EvaluateController {
         }
         int res = evaluateService.deleteEvaluate(evaluate.getEvaId());
         return res > 0 ? Result.success("评价删除成功") : Result.fail("评价删除失败");
+    }
+
+    // 查询所有评价列表（兼容前端 /comment/list）
+    @GetMapping("/comment/list")
+    public Result<List<Evaluate>> listAll() {
+        return Result.success(evaluateService.selectAll());
     }
 }

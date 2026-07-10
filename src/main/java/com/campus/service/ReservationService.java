@@ -1,6 +1,7 @@
 package com.campus.service;
 
 import com.campus.entity.Reservation;
+import java.util.List;
 
 public interface ReservationService {
 
@@ -31,4 +32,19 @@ public interface ReservationService {
      * @return 审核成功的记录数
      */
     int auditReservation(Integer resId, String auditResult);
+
+    /**
+     * 根据用户ID查询预约列表（按时间倒序）
+     */
+    List<Reservation> selectByUserId(Integer userId);
+
+    /**
+     * 根据状态查询预约列表
+     */
+    List<Reservation> selectByStatus(String status);
+
+    /**
+     * 查询所有预约列表
+     */
+    List<Reservation> selectAll();
 }

@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+import java.util.List;
 
 public interface EvaluateMapper {
 
@@ -22,4 +23,7 @@ public interface EvaluateMapper {
 
     @Delete("delete from evaluate where eva_id = #{evaId}")
     int deleteById(@Param("evaId") Integer evaId);
+
+    @Select("select * from evaluate order by create_time desc")
+    List<Evaluate> selectAll();
 }

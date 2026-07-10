@@ -1,6 +1,7 @@
 package com.campus.service;
 
 import com.campus.entity.Evaluate;
+import java.util.List;
 
 public interface EvaluateService {
 
@@ -11,4 +12,6 @@ public interface EvaluateService {
     int updateEvaluate(Evaluate evaluate);
 
     int deleteEvaluate(Integer evaId);
+
+    List<Evaluate> selectAll();
 }

@@ -4,13 +4,11 @@ import com.campus.entity.Notice;
 import com.campus.entity.User;
 import com.campus.service.NoticeService;
 import com.campus.util.Result;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
+import java.util.List;
 
 @RestController
 @RequestMapping("/notice")
@@ -106,5 +104,34 @@ public class NoticeController {
         }
         int res = noticeService.deleteNotice(notice.getNoticeId());
         return res > 0 ? Result.success("通知删除成功") : Result.fail("通知删除失败");
+    }
+
+    // 查询当前登录用户的通知列表
+    @GetMapping("/list")
+    public Result<List<Notice>> list(HttpSession session) {
+        if (!isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        User loginUser = (User) session.getAttribute("loginUser");
+        List<Notice> list = noticeService.selectByUserId(loginUser.getUserId());
+        return Result.success(list);
+    }
+
+    // 标记通知为已读
+    @PutMapping("/read/{id}")
+    public Result<String> markRead(@PathVariable("id") Integer noticeId, HttpSession session) {
+        if (!isLogin(session)) {
+            return Result.fail(50001, "请先登录系统");
+        }
+        Notice exist = noticeService.getById(noticeId);
+        if (exist == null) {
+            return Result.fail("通知不存在");
+        }
+        User loginUser = (User) session.getAttribute("loginUser");
+        if (!exist.getUserId().equals(loginUser.getUserId())) {
+            return Result.fail("无权操作他人的通知");
+        }
+        noticeService.markRead(noticeId);
+        return Result.success("已标记为已读");
     }
 }
