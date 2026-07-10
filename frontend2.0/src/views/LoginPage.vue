@@ -20,7 +20,6 @@
         :rules="loginRules"
         label-width="80px"
       >
-        <!-- 后端登录接口不再接收姓名字段，移除对应表单项 -->
         <el-form-item label="账号" prop="account">
           <el-input
             v-model="loginForm.account"
@@ -49,8 +48,8 @@
 </template>
 
 <script>
-// 修正导入方式：改用整体对象导入，适配默认导出格式，消除导出找不到警告
 import userApi from "@/api/user";
+
 export default {
   name: "LoginPage",
   data() {
@@ -73,22 +72,58 @@ export default {
         if (!valid) return;
         this.loginLoading = true;
         try {
-          // 按后端接口规范传参，无需前端传递role、name
           const res = await userApi.login({
             account: this.loginForm.account,
             pwd: this.loginForm.pwd,
           });
-          // Session Cookie自动鉴权，删除本地token缓存逻辑，仅Vuex缓存角色做前端菜单控制
-          this.$store.commit("setRole", res.data.userRole);
-          this.$message.success(res.msg || "登录成功");
-          const role = res.data.userRole;
-          // 适配后端角色枚举做路由跳转
-          if (role === "普通用户") this.$router.push("/user/home");
-          else this.$router.push("/admin/serviceManage");
+
+          // 🔥 修复：添加安全检查
+          if (res.code === 200 && res.data) {
+            // 1. 保存到 localStorage（持久化备份）
+            localStorage.setItem("userRole", res.data.userRole || "");
+            localStorage.setItem("userInfo", JSON.stringify(res.data));
+
+            // 2. 保存到 Vuex（添加安全检查）
+            if (this.$store && typeof this.$store.commit === "function") {
+              this.$store.commit("setUserInfo", res.data);
+            } else {
+              console.warn("Vuex store 未初始化，使用 localStorage 存储");
+            }
+
+            this.$message.success(res.msg || "登录成功");
+
+            // 3. 根据角色跳转（兼容多种角色格式）
+            const role = res.data.userRole || "";
+            this.redirectByRole(role);
+          } else {
+            this.$message.error(res.msg || "登录失败，请重试");
+          }
+        } catch (error) {
+          console.error("登录错误:", error);
+          this.$message.error(error.message || "登录失败，请检查网络连接");
         } finally {
           this.loginLoading = false;
         }
       });
+    },
+    // 🔥 新增：角色路由跳转方法
+    redirectByRole(role) {
+      // 定义角色路由映射（支持多种角色命名方式）
+      const roleMap = {
+        // 普通用户角色
+        普通用户: "/user/home",
+        student: "/user/home",
+        STUDENT: "/user/home",
+        // 管理员角色
+        admin: "/admin/serviceManage",
+        ADMIN: "/admin/serviceManage",
+        系统管理员: "/admin/serviceManage",
+      };
+
+      const targetPath = roleMap[role] || "/user/home";
+      this.$router.push(targetPath);
+
+      console.log(`用户角色: ${role}, 跳转到: ${targetPath}`);
     },
   },
 };
