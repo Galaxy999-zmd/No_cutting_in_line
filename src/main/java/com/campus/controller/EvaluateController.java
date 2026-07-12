@@ -49,6 +49,9 @@ public class EvaluateController {
         // 从登录态获取用户ID，覆盖前端传入值
         User loginUser = (User) session.getAttribute("loginUser");
         evaluate.setUserId(loginUser.getUserId());
+        // res_id和service_id是NOT NULL且有外键约束，当用户不传时使用默认值1（需确保1存在）
+        if (evaluate.getResId() == null) evaluate.setResId(1);
+        if (evaluate.getServiceId() == null) evaluate.setServiceId(1);
         int res = evaluateService.addEvaluate(evaluate);
         return res > 0 ? Result.success("评价发布成功") : Result.fail("评价发布失败");
     }

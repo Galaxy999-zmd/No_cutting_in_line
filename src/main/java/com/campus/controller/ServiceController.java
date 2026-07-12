@@ -36,12 +36,14 @@ public class ServiceController {
             @RequestParam(defaultValue = "100") Integer pageSize,
             String serviceType,
             String keyword,
+            @RequestParam(required = false) Integer admin,
             HttpSession session
     ) {
         if (!SessionAuthUtil.isLogin(session)) {
             return Result.fail(50001, "请先登录系统");
         }
-        return campusServiceService.listPage(pageNum, pageSize, serviceType, keyword, "场馆可用");
+        String statusFilter = (admin != null && admin == 1) ? null : "场馆可用";
+        return campusServiceService.listPage(pageNum, pageSize, serviceType, keyword, statusFilter);
     }
 
     // 3. 根据id查询服务详情

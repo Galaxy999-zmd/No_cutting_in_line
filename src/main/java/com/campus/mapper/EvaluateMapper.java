@@ -13,8 +13,8 @@ public interface EvaluateMapper {
     @Select("select * from evaluate where eva_id = #{evaId}")
     Evaluate selectById(@Param("evaId") Integer evaId);
 
-    @Insert("insert into evaluate(res_id, user_id, service_id, eva_content, eva_score, create_time) " +
-            "values(#{resId},#{userId},#{serviceId},#{evaContent},#{evaScore},now())")
+    @Insert("insert into evaluate(user_id, service_id, res_id, eva_content, eva_score, create_time) " +
+            "values(#{userId},#{serviceId},#{resId},#{evaContent},#{evaScore},now())")
     int insert(Evaluate evaluate);
 
     @Update("update evaluate set res_id=#{resId},user_id=#{userId},service_id=#{serviceId}," +

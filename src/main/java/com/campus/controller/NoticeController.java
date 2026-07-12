@@ -67,9 +67,9 @@ public class NoticeController {
                 || notice.getNoticeContent() == null || notice.getNoticeContent().trim().isEmpty()) {
             return Result.fail("通知标题、内容不能为空");
         }
-        // 从登录态获取发布者ID，覆盖前端传入值
-        User loginUser = (User) session.getAttribute("loginUser");
-        notice.setUserId(loginUser.getUserId());
+        if (notice.getUserId() == null) {
+            return Result.fail("接收用户不能为空");
+        }
         int res = noticeService.addNotice(notice);
         return res > 0 ? Result.success("通知发布成功") : Result.fail("通知发布失败");
     }
